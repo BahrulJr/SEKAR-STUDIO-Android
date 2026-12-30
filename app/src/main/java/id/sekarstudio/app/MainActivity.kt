@@ -53,7 +53,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class StudioTab(val title: String) {
-    PHOTO("Photo Studio"), VIDEO("Video Studio"), CHARACTER("Character Lab"), GALLERY("My Gallery")
+    PHOTO("Photo Studio"), VIDEO("Video Studio"), CHARACTER("Character Lab"), GALLERY("My Gallery"), COMPANION("Sekar 3D")
 }
 
 @Composable
@@ -88,6 +88,7 @@ private fun SekarApp() {
                         StudioTab.VIDEO -> Icons.Default.Movie
                         StudioTab.CHARACTER -> Icons.Default.Person
                         StudioTab.GALLERY -> Icons.Default.Collections
+                        StudioTab.COMPANION -> Icons.Default.Person
                     }
                     NavigationBarItem(
                         selected = tab == item, onClick = { tab = item },
@@ -130,6 +131,7 @@ private fun SekarApp() {
                             StudioTab.VIDEO -> "Give images a sense of motion."
                             StudioTab.CHARACTER -> "Build a consistent character."
                             StudioTab.GALLERY -> "Your creative work, in one place."
+                            StudioTab.COMPANION -> "Meet your virtual companion."
                         },
                         color = White, fontSize = 27.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp
                     )
@@ -193,6 +195,8 @@ private fun SekarApp() {
                                 colors = ButtonDefaults.buttonColors(containerColor = Blue, contentColor = Navy),
                                 shape = RoundedCornerShape(11.dp)
                             ) { Text(if (tab == StudioTab.VIDEO) "Prepare video project" else "Prepare image project", fontWeight = FontWeight.Bold) }
+                        } else if (tab == StudioTab.COMPANION) {
+                            SekarCompanionScreen()
                         } else {
                             Text("Galeri akan menampilkan hasil yang disimpan secara lokal setelah mesin generasi terintegrasi.", color = Soft, fontSize = 13.sp)
                         }
