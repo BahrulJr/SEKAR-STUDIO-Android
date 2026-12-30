@@ -30,7 +30,21 @@ fun SekarCompanionScreen() {
     var reaction by remember { mutableStateOf("Hai, Kaisar! Senang bisa menemanimu.") }
     var message by remember { mutableStateOf("") }
     var sentMessage by remember { mutableStateOf("") }
-    val scale by animateFloatAsState(if (emotion == "Terkejut") 1.06f else 1f, label = "avatarScale")
+    var lastTouched by remember { mutableStateOf("Belum ada") }
+    val scale by animateFloatAsState(if (emotion == "Kaget") 1.06f else 1f, label = "avatarScale")
+
+    val touchZones = listOf(
+        "Rambut" to "Hehe, rambut Sekar geli kalau dielus!",
+        "Kepala" to "Sekar sedikit memiringkan kepala dan tersenyum.",
+        "Pipi" to "Aduh, pipi Sekar jadi hangat. Hehe!",
+        "Tangan" to "Sekar menyambut tanganmu dengan ramah.",
+        "Bahu" to "Sekar menoleh ke arahmu sambil tersenyum.",
+        "Punggung" to "Sekar merapikan rambutnya lalu menoleh.",
+        "Pinggang" to "Sekar bergeser sedikit dan memberi ruang.",
+        "Lutut" to "Sekar menunduk sebentar lalu tersenyum.",
+        "Kaki" to "Sekar menggerakkan kakinya dengan santai."
+    )
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("SEKAR · VIRTUAL COMPANION", color = CompanionBlue, fontSize = 10.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
         Box(
@@ -50,26 +64,30 @@ fun SekarCompanionScreen() {
             }
             Column(Modifier.align(Alignment.BottomCenter).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(reaction, color = Color.White, fontSize = 12.sp)
-                Text("Avatar 3D model slot · sedang disiapkan", color = CompanionSoft, fontSize = 9.sp)
+                Text("Master visual disetujui · model 3D sedang disiapkan", color = CompanionSoft, fontSize = 9.sp)
             }
         }
-        Text("TOUCH INTERACTION", color = CompanionBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            listOf("Kepala", "Tangan", "Bahu").forEach { part ->
-                OutlinedButton(onClick = {
-                    reaction = when (part) {
-                        "Kepala" -> "Hehe, rambut Sekar geli kalau dielus!"
-                        "Tangan" -> "Sekar menyambut sentuhan tanganmu."
-                        else -> "Sekar menoleh dan tersenyum."
+
+        Text("TOUCH INTERACTION · DEMO ZONES", color = CompanionBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        Text("Pilih area untuk menguji respons. Hitbox pada model 3D akan menggantikan tombol ini nanti.", color = CompanionSoft, fontSize = 10.sp)
+        touchZones.chunked(3).forEach { rowZones ->
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
+                rowZones.forEach { (part, response) ->
+                    OutlinedButton(onClick = {
+                        lastTouched = part
+                        reaction = response
+                        emotion = if (part == "Kepala" || part == "Rambut" || part == "Pipi") "Malu" else "Senang"
+                    }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 2.dp, vertical = 8.dp)) {
+                        Text(part, fontSize = 10.sp)
                     }
-                    emotion = "Malu"
-                }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 4.dp)) {
-                    Text(part, fontSize = 11.sp)
                 }
+                repeat(3 - rowZones.size) { Spacer(Modifier.weight(1f)) }
             }
         }
+        Text("Area terakhir: $lastTouched", color = CompanionSoft, fontSize = 10.sp)
+
         Text("EMOTION", color = CompanionBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
             listOf("Senang", "Malu", "Sedih", "Kaget").forEach { mood ->
                 FilterChip(selected = emotion == mood, onClick = {
                     emotion = mood
@@ -82,25 +100,27 @@ fun SekarCompanionScreen() {
                 }, label = { Text(mood, fontSize = 10.sp) })
             }
         }
+
         Text("WARDROBE", color = CompanionBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
             listOf("Pearl Blue", "Lavender", "Casual").forEach { style ->
                 FilterChip(selected = outfit == style, onClick = {
                     outfit = style
-                    reaction = "Outfit $style dipilih. Preview pakaian 3D akan mengikuti setelah model wardrobe tersedia."
+                    reaction = "Outfit $style dipilih. Model pakaian 3D akan mengikuti setelah wardrobe tersedia."
                 }, label = { Text(style, fontSize = 10.sp) })
             }
         }
+
         Text("CHAT WITH SEKAR", color = CompanionBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         OutlinedTextField(value = message, onValueChange = { message = it }, modifier = Modifier.fillMaxWidth(),
             placeholder = { Text("Tulis pesan untuk Sekar...") }, singleLine = true)
         Button(onClick = {
             if (message.isNotBlank()) {
                 sentMessage = message
-                reaction = "Pesanmu: $sentMessage"
+                reaction = "Pesan diterima: $sentMessage"
                 message = ""
             }
         }, modifier = Modifier.fillMaxWidth()) { Text("Kirim pesan") }
-        Text("Tahap prototipe: kontrol ekspresi, reaksi sentuh, pilihan outfit, dan UI chat sudah disiapkan. Model 3D rigged, suara, dan koneksi AI belum terpasang.", color = CompanionSoft, fontSize = 10.sp)
+        Text("Status: interaksi tombol dan pilihan ekspresi/outfit berjalan secara lokal. Chat AI, suara, model 3D rigged, dan animasi tubuh belum terpasang.", color = CompanionSoft, fontSize = 10.sp)
     }
 }
